@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Pass/Fail Predictor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 30px 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.09);
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      color: #1a1a2e;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.83rem;
+      color: #888;
+      margin-bottom: 28px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 6px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    input[type="number"]:focus { border-color: #4f46e5; }
+
+    .hint {
+      font-size: 0.75rem;
+      color: #aaa;
+      margin-top: 3px;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+
+    button:hover { background: #4338ca; }
+
+    .result {
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .pass { background: #d1fae5; border: 1px solid #6ee7b7; }
+    .fail { background: #fee2e2; border: 1px solid #fca5a5; }
+
+    .result-label {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .pass .result-label { color: #065f46; }
+    .fail .result-label { color: #991b1b; }
+
+    .result-conf {
+      font-size: 0.85rem;
+      color: #555;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Student Pass/Fail Predictor</h1>
+    <p class="subtitle">Enter student details to predict the result</p>
+
+    <form method="POST">
+      <div class="field">
+        <label>Study Hours per Day</label>
+        <input type="number" name="study_hours" min="0" max="10" step="0.1"
+               value="{{ form_data.get('study_hours', '') }}" required/>
+        <p class="hint">0 – 10 hours</p>
+      </div>
+
+      <div class="field">
+        <label>Attendance (%)</label>
+        <input type="number" name="attendance" min="0" max="100" step="0.1"
+               value="{{ form_data.get('attendance', '') }}" required/>
+        <p class="hint">0 – 100%</p>
+      </div>
+
+      <div class="field">
+        <label>Previous Score</label>
+        <input type="number" name="prev_score" min="0" max="100" step="0.1"
+               value="{{ form_data.get('prev_score', '') }}" required/>
+        <p class="hint">0 – 100</p>
+      </div>
+
+      <div class="field">
+        <label>Assignments Submitted (out of 10)</label>
+        <input type="number" name="assignments" min="0" max="10" step="1"
+               value="{{ form_data.get('assignments', '') }}" required/>
+      </div>
+
+      <div class="field">
+        <label>Sleep Hours per Day</label>
+        <input type="number" name="sleep_hours" min="0" max="12" step="0.1"
+               value="{{ form_data.get('sleep_hours', '') }}" required/>
+        <p class="hint">3 – 10 hours</p>
+      </div>
+
+      <button type="submit">Predict</button>
+    </form>
+
+    {% if prediction %}
+    <div class="result {{ 'pass' if prediction == 'Pass' else 'fail' }}">
+      <div class="result-label">{{ prediction }}</div>
+      {% if confidence %}
+      <div class="result-conf">Confidence: {{ confidence }}%</div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>

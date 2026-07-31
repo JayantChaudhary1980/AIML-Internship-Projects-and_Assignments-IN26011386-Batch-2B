@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Movie Recommendation System</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.09);
+      height: fit-content;
+    }
+    h1 { font-size: 1.4rem; color: #1a1a2e; margin-bottom: 6px; }
+    .subtitle { font-size: 0.83rem; color: #888; margin-bottom: 28px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; color: #444; margin-bottom: 6px; }
+    input[type="number"] {
+      width: 100%; padding: 11px 14px;
+      border: 1px solid #ddd; border-radius: 8px;
+      font-size: 0.92rem; outline: none; margin-bottom: 14px;
+    }
+    input:focus { border-color: #4f46e5; }
+    button {
+      width: 100%; padding: 13px;
+      background: #4f46e5; color: #fff;
+      border: none; border-radius: 8px;
+      font-size: 1rem; cursor: pointer;
+    }
+    button:hover { background: #4338ca; }
+    .error {
+      margin-top: 16px; padding: 12px;
+      background: #fee2e2; border-radius: 8px;
+      color: #991b1b; font-size: 0.85rem;
+    }
+    .results { margin-top: 24px; }
+    .results h2 { font-size: 1rem; color: #1a1a2e; margin-bottom: 14px; }
+    .movie-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-radius: 8px;
+      background: #f5f3ff; margin-bottom: 8px;
+      border-left: 4px solid #4f46e5;
+    }
+    .movie-name { font-size: 0.92rem; color: #1a1a2e; font-weight: 500; }
+    .movie-score {
+      font-size: 0.78rem; color: #6d28d9;
+      background: #ede9fe; padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .similar {
+      margin-top: 18px; font-size: 0.82rem; color: #666;
+    }
+    .hint { font-size: 0.78rem; color: #aaa; margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Movie Recommendation System</h1>
+    <p class="subtitle">Collaborative filtering using SVD + Cosine Similarity</p>
+
+    <form method="POST">
+      <label>Enter User ID</label>
+      <p class="hint">Valid IDs: 1 to 50</p>
+      <input type="number" name="user_id" min="1" max="50"
+             value="{{ user_id or '' }}" placeholder="e.g. 7" required/>
+      <button type="submit">Recommend</button>
+    </form>
+
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if recommendations %}
+    <div class="results">
+      <h2>Top 5 Recommendations for User {{ user_id }}</h2>
+      {% for item in recommendations %}
+      <div class="movie-item">
+        <span class="movie-name">{{ loop.index }}. {{ item.movie }}</span>
+        <span class="movie-score">Score: {{ item.score }}</span>
+      </div>
+      {% endfor %}
+
+      {% if similar_users %}
+      <p class="similar">Similar users: {{ similar_users | join(", ") }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>
